@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Tabela: usuarios (Seção 6 da spec)
+model Usuario {
+  id          Int           @id @default(autoincrement())
+  nome        String        @db.VarChar(100)
+  email       String        @unique @db.VarChar(150)
+  senhaHash   String        @map("senha_hash") @db.VarChar(255)
+  tipoUsuario String        @default("GAMER") @map("tipo_usuario") @db.VarChar(20) // 'GAMER' | 'ADMIN'
+  criadoEm    DateTime      @default(now()) @map("criado_em")
+  colecao     JogoColecao[]
+
+  @@map("usuarios")
+}
+
+// Tabela: jogos_catalogo (Suporte ao UC05 / RF07 / CA07 - Biblioteca global gerenciada pelo ADMIN)
+model JogoCatalogo {
+  id           Int           @id @default(autoincrement())
+  titulo       String        @unique @db.VarChar(150)
+  genero       String?       @db.VarChar(60)
+  plataformas  String        @db.VarChar(150) // Ex.: "PC, PS5, Xbox Series, Switch"
+  criadoEm     DateTime      @default(now()) @map("criado_em")
+  atualizadoEm DateTime      @default(now()) @updatedAt @map("atualizado_em")
+  colecoes     JogoColecao[]
+
+  @@map("jogos_catalogo")
+}
+
+// Tabela: jogos_colecao (Seção 6 da spec)
+// Nota: A restrição CHECK (nota >= 1 AND nota <= 5) pode ser adicionada na migration SQL
+// e também é validada no servidor via Zod (RNF02).
+model JogoColecao {
+  id             Int           @id @default(autoincrement())
+  usuarioId      Int           @map("usuario_id")
+  jogoCatalogoId Int?          @map("jogo_catalogo_id")
+  titulo         String        @db.VarChar(150)
+  plataforma     String        @db.VarChar(50)
+  status         String        @db.VarChar(30) // 'Quero Jogar' | 'Jogando' | 'Zerado' | 'Abandonado'
+  nota           Int?
+  horasJogadas   Int           @default(0) @map("horas_jogadas")
+  atualizadoEm   DateTime      @default(now()) @updatedAt @map("atualizado_em")
+
+  usuario      Usuario       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  jogoCatalogo JogoCatalogo? @relation(fields: [jogoCatalogoId], references: [id], onDelete: SetNull)
+
+  @@index([usuarioId])
+  @@map("jogos_colecao")
+}
