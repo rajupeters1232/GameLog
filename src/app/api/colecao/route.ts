@@ -28,7 +28,7 @@ export async function GET(request: Request) {
 
   const orderBy: Prisma.JogoColecaoOrderByWithRelationInput =
     ordenar === "nota"
-      ? { nota: "desc" }
+      ? { nota: { sort: "desc", nulls: "last" } }
       : ordenar === "titulo"
         ? { titulo: "asc" }
         : { atualizadoEm: "desc" };

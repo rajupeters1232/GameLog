@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
+import { Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { adminJogoSchema } from "@/lib/validations";
@@ -42,6 +43,15 @@ export async function POST(request: Request) {
 
     return NextResponse.json(jogo, { status: 201 });
   } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return NextResponse.json(
+        { error: "Já existe um jogo com este título no catálogo" },
+        { status: 409 }
+      );
+    }
     console.error("Erro ao cadastrar jogo no catálogo:", error);
     return NextResponse.json(
       { error: "Erro interno ao cadastrar jogo no catálogo" },
