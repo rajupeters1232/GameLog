@@ -17,7 +17,7 @@ interface GameFormModalProps {
   jogoParaEditar: JogoColecaoItem | null;
   catalogo: JogoCatalogoOption[];
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (isEdit: boolean) => void;
 }
 
 const PLATAFORMAS_PADRAO = [
@@ -118,7 +118,7 @@ export function GameFormModal({
         return;
       }
 
-      onSaved();
+      onSaved(Boolean(jogoParaEditar));
       onClose();
     } catch {
       setErro("Erro de conexão ao salvar.");

@@ -51,15 +51,31 @@ export function GameCard({ jogo, onEdit, onDelete }: GameCardProps) {
             {jogo.horasJogadas}h jogadas
           </span>
 
-          <span className="flex items-center gap-1 rounded-md bg-zinc-800/80 px-2.5 py-1">
-            <Star
-              className={`h-3.5 w-3.5 ${
-                jogo.nota !== null
-                  ? "fill-amber-400 text-amber-400"
-                  : "text-zinc-500"
-              }`}
-            />
-            {jogo.nota !== null ? `${jogo.nota}/5` : "Sem nota"}
+          <span
+            className="flex items-center gap-1 rounded-md bg-zinc-800/80 px-2.5 py-1"
+            aria-label={
+              jogo.nota !== null ? `Nota ${jogo.nota} de 5` : "Sem nota"
+            }
+          >
+            {jogo.nota !== null ? (
+              <span className="flex items-center gap-0.5">
+                {[1, 2, 3, 4, 5].map((estrela) => (
+                  <Star
+                    key={estrela}
+                    className={`h-3.5 w-3.5 ${
+                      estrela <= jogo.nota!
+                        ? "fill-amber-400 text-amber-400"
+                        : "text-zinc-600"
+                    }`}
+                  />
+                ))}
+              </span>
+            ) : (
+              <>
+                <Star className="h-3.5 w-3.5 text-zinc-500" />
+                <span>Sem nota</span>
+              </>
+            )}
           </span>
         </div>
       </div>
